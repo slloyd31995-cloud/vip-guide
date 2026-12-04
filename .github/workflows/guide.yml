@@ -1,0 +1,18 @@
+name: Pull What's On guide
+on:
+  schedule:
+    - cron: "15 * * * *"
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 fetch_guide.py guides
+      - name: Commit if the PDFs changed
+        run: |
+          git config user.name "guide-bot"; git config user.email "guide-bot@users.noreply.github.com"
+          git add guides
+          git diff --cached --quiet -- guides/*.pdf || (git commit -m "Update guide" && git push)
